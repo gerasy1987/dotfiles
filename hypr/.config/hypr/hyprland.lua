@@ -44,12 +44,10 @@ local apps = {
 -- Session-wide variables (XDG_MENU_PREFIX, QT_QPA_PLATFORMTHEME, XCURSOR_*,
 -- ELECTRON_OZONE_PLATFORM_HINT) live in ~/.config/uwsm/env (stow package `uwsm`), so that
 -- the compositor, systemd user units and D-Bus-activated apps all see the same values.
--- hl.env() only reaches programs Hyprland spawns itself; keep it for compositor-only
--- variables like the ones below.
-
--- hyprcursor theme (Hyprland's own cursor format)
-hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_THEME", "Simp1e-Gruvbox-Dark")
+-- hl.env() only reaches programs Hyprland spawns itself; use it for compositor-only
+-- variables such as the commented hardware ones below.
+-- The cursor theme (Simp1e-Gruvbox-Dark, in ~/.icons) is Xcursor-only, so there is no
+-- HYPRCURSOR_THEME: Hyprland falls back to XCURSOR_THEME on its own.
 
 -- Intel/NVIDIA laptop only (main branch). Not valid on Apple Silicon: card numbers are
 -- not stable and aquamarine auto-detects the display controller.
@@ -101,7 +99,7 @@ hl.config({
 
     col = {
       active_border   = "rgb(689d6a)",
-      inactive_border = "rgb(595959)",
+      inactive_border = "rgb(665c54)", -- gruvbox bg3
     },
 
     resize_on_border = false,
@@ -115,6 +113,9 @@ hl.config({
     active_opacity   = 1.0,
     inactive_opacity = 0.80,
     rounding         = 4,
+
+    -- borders already separate the windows; shadows add cost for little effect
+    shadow = { enabled = false },
 
     blur = {
       enabled  = true,
@@ -291,3 +292,4 @@ hl.window_rule({ match = { class = "^(Zoom Workplace)$", title = "^()$" }, min_s
 -- layer rules
 hl.layer_rule({ match = { namespace = "waybar" },        blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
+hl.layer_rule({ match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.5 }) -- mako

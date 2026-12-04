@@ -25,6 +25,8 @@ return function(apps, hy3)
   bind(mod .. " + B",         exec(apps.bluetooth),                                  "Open Bluetooth manager")
   bind(mod .. " + K",         exec(os.getenv("HOME") .. "/.config/hypr/scripts/keybindings.sh"), "Open keybindings menu")
   bind(mod .. " + T",         hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }), "Toggle opaqueness for the window")
+  bind(mod .. " + L",         exec("loginctl lock-session"),                         "Lock the screen") -- hypridle runs hyprlock
+  bind(mod .. " + C",         exec(os.getenv("HOME") .. "/.config/waybar/scripts/cliphist.sh"), "Open clipboard history")
 
   -- hy3 groups and directional focus/move (only once the plugin is loaded)
   if hy3 then
@@ -80,9 +82,10 @@ return function(apps, hy3)
   bind("XF86MonBrightnessUp",  exec("brightnessctl s 10%+"),                          "Increase brightness", media)
   bind("XF86MonBrightnessDown",exec("brightnessctl s 10%-"),                          "Decrease brightness", media)
 
-  -- Requires playerctl (disabled)
-  -- bind("XF86AudioNext",  exec("playerctl next"),       "Next media track",     { locked = true })
-  -- bind("XF86AudioPause", exec("playerctl play-pause"), "Play/pause media",     { locked = true })
-  -- bind("XF86AudioPlay",  exec("playerctl play-pause"), "Play/pause media",     { locked = true })
-  -- bind("XF86AudioPrev",  exec("playerctl previous"),   "Previous media track", { locked = true })
+  -- Media transport keys (playerctl); work while locked
+  local locked = { locked = true }
+  bind("XF86AudioNext",  exec("playerctl next"),       "Next media track",     locked)
+  bind("XF86AudioPause", exec("playerctl play-pause"), "Play/pause media",     locked)
+  bind("XF86AudioPlay",  exec("playerctl play-pause"), "Play/pause media",     locked)
+  bind("XF86AudioPrev",  exec("playerctl previous"),   "Previous media track", locked)
 end
