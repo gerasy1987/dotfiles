@@ -117,6 +117,18 @@ These files remain local (not synced):
 - The VS Code settings in `vscode/` are shared by three machines with different user names (`gerasy` on macOS and Arch, `zhora` on the MacBook). Keep paths user-independent: vscode-R takes `${userHome}` in `r.consolePath`; avoid hard-coded home directories.
 - On the MacBook `sudo` prompts for a password in Claude sessions. Hand `dnf install` commands to the user and build R packages into the user library instead.
 
+## Session Services and Environment (`asahi` branch)
+
+The MacBook session runs under uwsm, so long-running session programs are systemd user units, not compositor autostart.
+
+- waybar, hypridle, hyprpaper and kanshi are packaged user units, enabled once per machine: `systemctl --user enable waybar hypridle hyprpaper kanshi`. Do not add `hl.exec_cmd` lines for them; restart with `systemctl --user restart <unit>` and read logs with `journalctl --user -u <unit>`.
+- Programs without a packaged unit (udiskie, nm-applet, maestral, the cliphist watcher) are started from `hyprland.lua` through `uwsm app -- <cmd>`.
+- Session-wide environment variables (cursor theme, Qt platform theme, `XDG_MENU_PREFIX`, the Electron Wayland hint) live in the `uwsm` stow package (`~/.config/uwsm/env`). `hl.env()` only reaches programs Hyprland spawns itself, so units and D-Bus-activated apps would miss anything set there. The file is read at login; for the running session also use `systemctl --user set-environment`.
+- systemd does not pick up unit drop-in directories that are stow symlinks; keep drop-ins as real files outside the repo.
+- Fedora's waybar is built without the cava module. The music group uses `custom/cava-lower` and `custom/cava-higher`, fed by `scripts/cava-bars.sh` and the standalone `cava` package.
+- kanshi matches monitors by description, and only decides which outputs are on. The MacBook exposes external displays only as `HDMI-A-1`.
+- The logout menu is opened through `hypr/.config/hypr/scripts/wlogout.sh`, which sizes the buttons from the focused monitor. Never open the real menu to test it (its keys log out, reboot and shut down); use `wlogout -l <layout with no-op actions>`.
+
 ## Editing the Hyprland Config
 
 - The config is Lua: `hypr/.config/hypr/hyprland.lua` plus `conf/keybindings.lua`. Hyprland 0.55+ treats the hyprlang `hyprland.conf` format as legacy and warns about it at every start; if both files exist, the `.lua` wins.
