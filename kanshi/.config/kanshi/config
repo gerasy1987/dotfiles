@@ -1,15 +1,29 @@
-profile dock_office {
+# kanshi only decides which outputs are on; mode, scale and position come from the
+# hl.monitor() rules in ~/.config/hypr/hyprland.lua.
+#
+# Monitors are matched by "make model serial" (the same strings hyprland.lua uses after
+# `desc:`), not by connector: connector names differ per machine and per port. On the
+# Asahi MacBook every external display shows up as HDMI-A-1; the Arch laptop (main
+# branch) sees its docks as DP-5 / DP-6.
+#
+# Profiles are tried top to bottom; the first whose outputs all match is applied.
+
+# Known desk monitors: laptop panel off.
+profile dock_u3023e {
     output eDP-1 disable
-    output HDMI-A-1 enable
+    output "Dell Inc. DELL U3023E 3FXJ4H3" enable
 }
-profile dock_home1 {
+profile dock_u3824dw {
     output eDP-1 disable
-    output DP-5 enable
+    output "Dell Inc. DELL U3824DW G9NLZR3" enable
 }
-profile dock_home2 {
-    output eDP-1 disable
-    output DP-6 enable
+
+# Any other single external display (projector, hotel TV): keep both on.
+profile external_unknown {
+    output eDP-1 enable
+    output * enable
 }
-profile Laptop {
+
+profile laptop {
     output eDP-1 enable
 }
