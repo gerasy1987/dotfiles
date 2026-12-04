@@ -42,6 +42,18 @@ return function(apps, hy3)
     bind(mod .. " + SHIFT + right", hy3.move_window("r", { once = true }), "Move window right")
     bind(mod .. " + SHIFT + up",    hy3.move_window("u", { once = true }), "Move window up")
     bind(mod .. " + SHIFT + down",  hy3.move_window("d", { once = true }), "Move window down")
+  else
+    -- Fallback while hy3 is not loaded (first parse at startup, or the plugin failed to
+    -- build after a Hyprland update): same keys on the native dispatchers.
+    bind(mod .. " + left",  hl.dsp.focus({ direction = "l" }), "Focus left window")
+    bind(mod .. " + right", hl.dsp.focus({ direction = "r" }), "Focus right window")
+    bind(mod .. " + up",    hl.dsp.focus({ direction = "u" }), "Focus window above")
+    bind(mod .. " + down",  hl.dsp.focus({ direction = "d" }), "Focus window below")
+
+    bind(mod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "l" }), "Move window left")
+    bind(mod .. " + SHIFT + right", hl.dsp.window.move({ direction = "r" }), "Move window right")
+    bind(mod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "u" }), "Move window up")
+    bind(mod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "d" }), "Move window down")
   end
 
   -- Switch workspaces with mainMod + [0-9]; move window with mainMod + SHIFT + [0-9]

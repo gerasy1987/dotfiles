@@ -9,14 +9,16 @@
 -- API reference for editor completion: /usr/share/hypr/stubs/hl.meta.lua
 -- Validate before restarting: Hyprland --verify-config -c ~/.config/hypr/hyprland.lua
 
-local HOME = os.getenv("HOME")
+-- hy3 is loaded by hyprpm after this file first runs (see the hy3 section); nil until then,
+-- and nil for good if the plugin failed to build after a Hyprland update.
+local hy3 = hl.plugin.hy3
 
 ----------------
 --- MONITORS ---
 ----------------
 
 -- Laptop panel: explicit by name (its EDID carries no description on Asahi).
-hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "1.2" })
+hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "1.35" })
 -- Anything unknown (projectors, hotel TVs): native scale.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "1" })
 hl.monitor({ output = "desc:Dell Inc. DELL U3023E 3FXJ4H3", mode = "2560x1600@59.97", position = "auto", scale = "1" })
@@ -39,20 +41,15 @@ local apps = {
 --- ENVIRONMENT VARIABLES ---
 -----------------------------
 
--- fix no apps in context menu in QT apps
-hl.env("XDG_MENU_PREFIX", "kde-")
+-- Session-wide variables (XDG_MENU_PREFIX, QT_QPA_PLATFORMTHEME, XCURSOR_*,
+-- ELECTRON_OZONE_PLATFORM_HINT) live in ~/.config/uwsm/env (stow package `uwsm`), so that
+-- the compositor, systemd user units and D-Bus-activated apps all see the same values.
+-- hl.env() only reaches programs Hyprland spawns itself; keep it for compositor-only
+-- variables like the ones below.
 
--- cursor theme preloading
-hl.env("XCURSOR_SIZE", "24")
-hl.env("XCURSOR_THEME", "Simp1e-Gruvbox-Dark")
+-- hyprcursor theme (Hyprland's own cursor format)
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_THEME", "Simp1e-Gruvbox-Dark")
-
-hl.env("QT_QPA_PLATFORMTHEME", "kde")
-
--- Electron apps (Positron, Spotify, ...) pick native Wayland instead of a blurry scaled XWayland window.
--- VS Code >= 1.14x does this on its own; older Electron builds need the hint.
-hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 -- Intel/NVIDIA laptop only (main branch). Not valid on Apple Silicon: card numbers are
 -- not stable and aquamarine auto-detects the display controller.
@@ -63,31 +60,32 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 --- AUTOSTART ---
 -----------------
 
+-- waybar, hypridle, hyprpaper and kanshi are NOT started here: on this machine the session
+-- runs under uwsm and they are systemd user units, enabled once per machine with
+--   systemctl --user enable waybar hypridle hyprpaper kanshi
+-- systemd restarts them on failure and stops them with the session. Their environment
+-- comes from ~/.config/uwsm/env, not from hl.env() above.
+-- Programs without a packaged unit are launched through `uwsm app --`, which puts each
+-- in its own systemd scope instead of the compositor's.
+
 -- Runs once at compositor start (the equivalent of exec-once).
 hl.on("hyprland.start", function()
-  -- main stuff
-  hl.exec_cmd("hyprpaper")
-  hl.exec_cmd("hypridle")
-  hl.exec_cmd("while true; do waybar -l warning; sleep 2; done")
-
-  -- external monitor handling https://gitlab.freedesktop.org/emersion/kanshi
-  hl.exec_cmd("kanshi")
-  hl.exec_cmd("udiskie -ant")
+  hl.exec_cmd("uwsm app -- udiskie -ant")
 
   -- polkit agent (same unit name on Fedora and Arch)
   hl.exec_cmd("systemctl --user start plasma-polkit-agent.service")
 
   -- network indicator in tray
-  hl.exec_cmd("nm-applet --indicator")
+  hl.exec_cmd("uwsm app -- nm-applet --indicator")
 
   -- Dropbox (the maestral_qt entry point is broken in maestral-qt 1.9.8)
-  hl.exec_cmd("maestral gui")
+  hl.exec_cmd("uwsm app -- maestral gui")
   hl.exec_cmd("kbuildsycoca6 --noincremental")
 
   -- hyprpm: loads hy3; Hyprland reloads this config once the plugin is in
   hl.exec_cmd("hyprpm reload -n")
 
-  hl.exec_cmd("wl-paste --watch cliphist store")
+  hl.exec_cmd("uwsm app -- wl-paste --watch cliphist store")
   hl.exec_cmd('gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"') -- for GTK4 apps
 end)
 
@@ -109,8 +107,8 @@ hl.config({
     resize_on_border = false,
     allow_tearing    = false,
 
-    -- i3-like layout from the hy3 plugin
-    layout = "hy3",
+    -- i3-like layout from the hy3 plugin; dwindle until (or unless) it is loaded
+    layout = hy3 and "hy3" or "dwindle",
   },
 
   decoration = {
@@ -158,9 +156,12 @@ hl.config({
     },
   },
 
+  -- Logging is off (Hyprland's defaults). To debug, flip both for the running session:
+  --   hyprctl eval 'hl.config({ debug = { disable_logs = false, enable_stdout_logs = true } })'
+  -- then read: journalctl --user -b -u wayland-wm@hyprland.desktop.service
   debug = {
-    disable_logs       = false,
-    enable_stdout_logs = true,
+    disable_logs       = true,
+    enable_stdout_logs = false,
   },
 })
 
@@ -185,8 +186,6 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 -- registers on the reload Hyprland triggers after the plugin loads.
 -- Colours are ARGB integers: rgb(RRGGBB) -> 0xffRRGGBB, rgba(RRGGBBAA) -> 0xAARRGGBB.
 -- Option names: strings /var/cache/hyprpm/$USER/hy3/hy3.so | grep -o 'plugin:hy3:[A-Za-z0-9_.:]*'
-
-local hy3 = hl.plugin.hy3
 
 if hy3 then
   hl.config({
