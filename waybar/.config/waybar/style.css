@@ -202,7 +202,9 @@ button:hover {
    color: #ebdbb2;
 }
 
-#cava {
+#cava,
+#custom-cava-lower,
+#custom-cava-higher {
    background: transparent;
    padding-left: 4px;
    margin-left: 4px;

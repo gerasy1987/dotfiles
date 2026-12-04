@@ -133,6 +133,19 @@
          "Playing": "  "
       }
    },
+   // CAVA bars via the standalone `cava` program (scripts/cava-bars.sh). Used instead of
+   // the built-in cava#lower / cava#higher modules below, which need a waybar built with
+   // libcava (Arch has it, Fedora does not).
+   "custom/cava-lower": {
+      "exec": "$HOME/.config/waybar/scripts/cava-bars.sh lower",
+      "format": "{}",
+      "tooltip": false
+   },
+   "custom/cava-higher": {
+      "exec": "$HOME/.config/waybar/scripts/cava-bars.sh higher",
+      "format": "{}",
+      "tooltip": false
+   },
    "cava#lower": {
       "framerate": 40,
       "autosens": 1,
@@ -207,9 +220,9 @@
       },
       "modules": [
          "custom/expandm",
-         "cava#lower",
+         "custom/cava-lower",
          "custom/playerctl",
-         "cava#higher"
+         "custom/cava-higher"
          // "custom/separator",
          // "custom/separator"
       ]
