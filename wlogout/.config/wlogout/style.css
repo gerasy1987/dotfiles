@@ -29,8 +29,7 @@ button {
   background-repeat: no-repeat;
   background-position: center;
   background-size: 35%;
-  margin-top: 400px;
-  margin-bottom: 400px;
+  /* vertical size comes from ~/.config/hypr/scripts/wlogout.sh (window margins) */
   margin-left: 30px;
   margin-right: 30px;
 }
