@@ -19,3 +19,7 @@ claude/.claude/daemon*
 claude/.claude/jobs/
 claude/.claude/skills/synced/
 claude/.claude/paste-cache/
+claude/.claude/.last-update-result.json
+claude/.claude/file-history/
+claude/.claude/state/
+claude/.claude/skills/.trash/
