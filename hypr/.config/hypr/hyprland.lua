@@ -32,7 +32,7 @@ local apps = {
   terminal    = "foot",
   fileManager = "dolphin",
   menu        = "rofi -show drun",
-  windows     = "rofi -show window",
+  windows     = os.getenv("HOME") .. "/.config/hypr/scripts/window-switcher.sh",
   bluetooth   = "systemsettings kcm_bluetooth",
   browser     = "brave-browser",
 }

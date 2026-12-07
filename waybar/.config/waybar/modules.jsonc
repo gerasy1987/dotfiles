@@ -253,8 +253,10 @@
       ]
    },
    // CLAUDEBAR module
+   // claudebar has no flags for its tooltip text colours; it only reads a pywal palette
+   // from $XDG_CACHE_HOME/wal/colors.json, so point that at the gruvbox one kept here.
    "custom/claudebar": {
-      "exec": "claudebar --format '{session_pct}%' --icon \"<span font='Font Awesome 7 Brands'>&#xe861;</span>\" --color-low '#b8bb26' --color-mid '#fabd2f' --color-high '#fe8019' --color-critical '#fb4934' ",
+      "exec": "XDG_CACHE_HOME=$HOME/.config/waybar/claudebar claudebar --format '{session_pct}%' --icon \"<span font='Font Awesome 7 Brands'>&#xe861;</span>\" --color-low '#b8bb26' --color-mid '#fabd2f' --color-high '#fe8019' --color-critical '#fb4934' ",
       "return-type": "json",
       "interval": 300,
       "signal": 13,

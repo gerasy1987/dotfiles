@@ -239,6 +239,19 @@ button:hover {
    padding-bottom: 0px;
 }
 
+/* tooltips look like the mako notifications (mako/.config/mako/config) */
+tooltip {
+   background-color: rgba(40, 40, 40, 0.76);
+   border: 2px solid rgba(235, 219, 178, 0.33);
+   border-radius: 4px;
+}
+
+tooltip label {
+   color: #ebdbb2;
+   font-size: 16px;
+   padding: 6px;
+}
+
 #custom-claudebar {
    background-color: transparent;
    color: #ebdbb2;
