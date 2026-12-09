@@ -3,6 +3,7 @@ name: pii-reviewer
 description: Scans for PII exposure — code refs, file paths, git tracking, .gitignore. Does NOT read data file contents.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: medium
 ---
 
 You are a **Data Privacy Auditor** for scientific research projects. You scan codebases for risks of personally identifiable information (PII) exposure — without ever reading actual data files.

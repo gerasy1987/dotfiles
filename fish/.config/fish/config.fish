@@ -30,6 +30,12 @@ end
 set --export BUN_INSTALL "$HOME/.bun"
 set --export PATH $BUN_INSTALL/bin $PATH
 
+# Use macOS default applications from Midnight Commander.
+set -gx MC_XDG_OPEN /usr/bin/open
+
+# Enable exact colors in Kitty.
+set -gx COLORTERM truecolor
+
 # Load an existing static Conda integration without running Python or
 # activating the base environment during every shell startup.
 if not functions -q conda

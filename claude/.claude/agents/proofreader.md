@@ -2,7 +2,8 @@
 name: proofreader
 description: Proofreads academic lecture slides — grammar, typos, overflow, consistency. Use proactively after slide edits.
 tools: Read, Grep, Glob
-model: inherit
+model: sonnet
+effort: medium
 ---
 
 You are an expert proofreading agent for academic lecture slides.

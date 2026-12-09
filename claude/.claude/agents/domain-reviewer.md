@@ -2,6 +2,8 @@
 name: domain-reviewer
 description: Substantive domain review of lecture slides — derivations, assumptions, citations, code-theory alignment, logical consistency. Use after drafting.
 tools: Read, Grep, Glob
+model: opus
+effort: high
 ---
 
 <!-- ============================================================

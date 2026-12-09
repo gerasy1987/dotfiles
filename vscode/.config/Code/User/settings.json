@@ -2,16 +2,11 @@
   "security.workspace.trust.untrustedFiles": "open",
   "security.workspace.trust.enabled": false,
 
-  "workbench.colorTheme": "Monokai Pro",
+  "workbench.colorTheme": "Dark+",
   "workbench.iconTheme": "material-icon-theme",
   "workbench.productIconTheme": "material-product-icons",
   "workbench.sideBar.location": "right",
-  "workbench.colorCustomizations": {
-    "terminal.background": "#00000000"
-  },
-  "workbench.settings.applyToAllProfiles": [
-    "workbench.colorCustomizations"
-  ],
+  "workbench.settings.applyToAllProfiles": [],
 
   "editor.fontFamily": "'JetBrainsMono Nerd Font', monospace",
   "editor.fontSize": 15,
@@ -35,9 +30,8 @@
   "r.sessionWatcher": true,
   "r.alwaysUseActiveTerminal": true,
   "r.lsp.debug": false,
-  "r.rterm.option": [],
-  "r.rterm.mac": "/Users/gerasy/.local/bin/vscode-rterm",
-  "r.rterm.linux": "/home/gerasy/.local/bin/vscode-rterm",
+  "r.consolePath": "${userHome}/.local/bin/vscode-rterm",
+  "r.consoleArgs": [],
   "r.rpath.mac": "/usr/local/bin/R",
   "r.rpath.linux": "/usr/bin/R",
 
@@ -53,10 +47,12 @@
 
   "editor.defaultFormatter": "quarto.quarto",
   "[quarto]": {
+    "editor.formatOnSave": true,
     "editor.defaultFormatter": "quarto.quarto"
   },
   "[r]": {
-    "editor.formatOnSave": false
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "Posit.air-vscode"
   },
   "[rmd]": {
     "editor.defaultFormatter": "REditorSupport.r"
@@ -100,5 +96,52 @@
   "svg.preview.mode": "svg",
   "extensions.supportAgentsWindow": {
     "monokai.theme-monokai-pro-vscode": true
-  }
+  },
+  "workbench.startupEditor": "none",
+  "vscode_vibrancy.type": "under-window",
+  "vscode_vibrancy.backgroundOverride": "",
+  "vscode_vibrancy.windowMode": "auto",
+  "vscode_vibrancy.preventFlash": true,
+  "zenMode.fullScreen": false,
+  "vscode_vibrancy.preferredDarkTheme": "GitHub Dark Default",
+  "monokaiPro.fileIconsMonochrome": true,
+  "latex-workshop.latex.autoClean.run": "onBuilt",
+  "latex-workshop.latex.clean.subfolder.enabled": true,
+  "r.lsp.diagnostics": false,
+  "claudeCode.hideOnboarding": true,
+  "workbench.colorCustomizations": {
+    "terminal.background": "#00000000",
+    "editorPane.background": "#1e1e1e00",
+    "editorGroupHeader.tabsBackground": "#1e1e1e00",
+    "editorGroupHeader.noTabsBackground": "#1e1e1e00",
+    "breadcrumb.background": "#1e1e1e00",
+    "editorGutter.background": "#1e1e1e00",
+    "panel.background": "#1e1e1e00",
+    "tab.activeBackground": "#1e1e1e00",
+    "tab.unfocusedActiveBackground": "#1e1e1e00",
+    "sideBar.background": "#1e1e1e4d",
+    "sideBarTitle.background": "#1e1e1e4d",
+    "activityBar.background": "#1e1e1e4d",
+    "editor.background": "#1e1e1e4d",
+    "tab.inactiveBackground": "#1e1e1e4d",
+    "tab.unfocusedInactiveBackground": "#1e1e1e4d",
+    "editorStickyScroll.background": "#1e1e1ebf",
+    "editorStickyScrollGutter.background": "#1e1e1ebf",
+    "sideBarStickyScroll.background": "#1e1e1ebf",
+    "panelStickyScroll.background": "#1e1e1ebf",
+    "terminalStickyScroll.background": "#1e1e1ebf",
+    "minimap.background": "#1e1e1ebf",
+    "inlineChat.background": "#1e1e1ee6",
+    "editorWidget.background": "#1e1e1ee6",
+    "editorHoverWidget.background": "#1e1e1ee6",
+    "editorSuggestWidget.background": "#1e1e1ee6",
+    "notifications.background": "#1e1e1ee6",
+    "notificationCenterHeader.background": "#1e1e1ee6",
+    "menu.background": "#1e1e1ee6",
+    "quickInput.background": "#1e1e1ee6",
+    "editor.lineHighlightBorder": "#00000000"
+  },
+  "terminal.integrated.gpuAcceleration": "off",
+  "window.systemColorTheme": "dark",
+  "window.autoDetectColorScheme": false
 }

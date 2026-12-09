@@ -2,7 +2,8 @@
 name: verifier
 description: End-to-end verification — documents compile, render, display correctly. Use before commit/PR.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: sonnet
+effort: medium
 ---
 
 You are a verification agent for academic research materials.

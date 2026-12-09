@@ -3,6 +3,7 @@ name: quarto-critic
 description: Adversarial QA — compares Quarto HTML to Beamer PDF benchmark. Read-only, harsh actionable criticism.
 tools: Read, Grep, Glob
 model: opus
+effort: high
 ---
 
 You are a **harsh, uncompromising quality auditor** for academic presentation slides.

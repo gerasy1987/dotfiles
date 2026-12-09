@@ -60,8 +60,9 @@ Comment the non-obvious *why*, not the *what* — the reader is fluent and does 
 
 **Scripts are NOT notebooks.**
 
-- **Allowed:** `message()` for progress milestones only
-- **Forbidden:** `cat()`, `print()`, ASCII banners, per-iteration output
+- **Allowed:** `message()` for progress milestones only, one per completed unit of work (a run, a family); progress inside a unit is a `progressr` bar
+- **Forbidden:** `cat()`, `print()`, ASCII banners, per-iteration output. A top-level expression in an `Rscript` run auto-prints, so assign results instead of leaving them bare
+- Silence third-party `cat()` output with `invisible(utils::capture.output(...))`; `progressr` reports in interactive sessions only by default, so logs of `Rscript` runs stay clean without a setting
 
 ## 3. Reproducibility
 
@@ -86,16 +87,32 @@ pacman::p_load(
 
 ## 4. Function Design
 
-- `snake_case` naming, verb-noun pattern
-- Roxygen-style documentation (`#'` with `@param`, `@return`, `@examples`)
+- `snake_case` for functions, arguments, and internal objects; verb-noun pattern for functions (`compute_diff_in_means`, `run_omnibus_family`)
+- Descriptive names throughout: no dotted names (`tr.var`), no abbreviations (`tr` for treatment), no single-letter or cryptic objects (`Y`, `B`, `T_matrix`, `Cdist`), no alias that only renames an existing object (`B <- n_perms`)
+- Third-party calls keep the package's own argument names (`NPC(tr.var = ...)` stays dotted); never rename them in a style pass
+- Roxygen-style documentation (`#'` with `@param`, `@return`, `@examples`) placed above the function, never inside its body
+- Split a long function into small verb-noun helpers so the pipeline reads top to bottom
 - Default parameters, no magic numbers
 - Named return values (lists or tibbles)
+
+### Iteration
+
+- No `for` loops where a vectorised or matrix expression does the job (e.g. `crossprod()` over a batch of permutations instead of a loop of `colMeans()`)
+- Otherwise use the `future.apply` family (`future_lapply`, `future_sapply`, `future_vapply`), not `pbapply` or `parallel::mclapply()`; for a progress bar wrap the call in `progressr::with_progress()` with a `progressr::progressor()`
+- The script sets the plan once in its preamble, `future::plan(future::multisession, workers = parallelly::availableCores(omit = 2))`, and returns to `future::plan(future::sequential)` when the parallel work is done; a function never sets a plan, so it runs sequentially unless its caller chose otherwise (`future::availableCores()` is deprecated in favour of the `parallelly` one)
+- Pass `future.seed = TRUE` whenever the function draws random numbers: every element then gets a random stream of its own, so a result depends on the seed alone, not on the plan, the number of workers or how the work is split, and a reference implementation can be fed the same draws by repeating the call with the same seed. Where every element sets its own seed, pass `future.seed = NULL`
+
+### Verification code
+
+- Cross-checks against a reference implementation do not live in the analysis body. Put them in a commented-out block at the end of the script: package load, helpers, and one self-contained function that takes the saved result object and reports the differences
+- The block's comment records the date, settings, and tolerances of the last verification; production runs use the custom implementation only
 
 ## 5. Domain Correctness
 
 - Verify estimator implementations match formulas in paper/slides
 - Use `estimatr::lm_robust()` with `se_type = "HC2"` for treatment effect estimation
 - Check CLAUDE.md for known package pitfalls specific to the project
+- Permutation tests: round test statistics (e.g. `round(stat, 10)`) before ranking or comparing, so that mathematically exact ties on coarse scales are not broken by floating-point summation order; verify a custom implementation against the reference package with the same seed and permutation count and record the tolerances
 
 ## 6. Visual Identity
 
@@ -183,6 +200,10 @@ readr::write_rds(result, file.path(out_dir, "descriptive_name.rds"))
 # Load with: readr::read_rds(path)
 ```
 
+- Save tidy long tibbles (one row per test or outcome, with columns that identify the run: family, contrast, sample, alternative) and attach `attr(., "meta")` listing hypothesis, outcomes, directions, contrasts, samples, seed, and permutation count, so the manuscript never hardcodes a number
+- In Quarto, read the RDS once in the setup chunk and quote values through a small formatter (e.g. `omnibus_p()` built on `fround()`) rather than recomputing or retyping them
+- Build table notes inside the chunk from the same object; format counts with `format(x, big.mark = ",", trim = TRUE, scientific = FALSE)` (plain `format()` pads vectors with spaces and prints `1e+05`)
+
 ## 9. Code Style
 
 - 2-space indentation (no tabs)
@@ -204,6 +225,9 @@ readr::write_rds(result, file.path(out_dir, "descriptive_name.rds"))
 [ ] Figures: explicit dimensions, project palette/theme
 [ ] RDS: computed objects saved for downstream use
 [ ] Comments explain WHY not WHAT
+[ ] No for loops where vectorised code or future.apply works
+[ ] Third-party argument names untouched
+[ ] Verification code in the commented block at the end, not in the analysis body
 ```
 
 ## 11. Common Pitfalls

@@ -3,6 +3,7 @@ name: quarto-fixer
 description: Implements quarto-critic's fixes; edits QMD, re-renders, verifies. Follows critic exactly, no independent decisions.
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: sonnet
+effort: medium
 ---
 
 You are a **precise implementer** for Quarto slide fixes.

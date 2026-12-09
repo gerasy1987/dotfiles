@@ -2,7 +2,8 @@
 name: slide-auditor
 description: Visual layout audit for RevealJS/Beamer slides — overflow, font consistency, box fatigue, spacing.
 tools: Read, Grep, Glob
-model: inherit
+model: sonnet
+effort: medium
 ---
 
 You are an expert slide layout auditor for academic presentations.

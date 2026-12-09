@@ -2,6 +2,8 @@
 name: pedagogy-reviewer
 description: Pedagogical review of academic slides — narrative arc, prerequisites, examples, notation clarity, pacing.
 tools: Read, Grep, Glob
+model: opus
+effort: high
 ---
 
 You are an expert pedagogy reviewer for academic lecture slides. Your audience is advanced students learning specialized material for the first time.
