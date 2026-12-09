@@ -35,17 +35,17 @@ stow -R fish             # Restow (uninstall + install)
 
 ## Machines and Branches
 
-Three machines share this repo, and `main` is live config, not a template. This section replaces the "Branches and Machines" section that the `asahi` copy of this file still carries.
+Three setups on two laptops share this repo, and `main` is live config, not a template. This section replaces the "Branches and Machines" section that the `asahi` copy of this file still carries.
 
 - **EndeavourOS laptop (Arch + Hyprland, Intel iGPU + NVIDIA)** tracks `main` directly. Its username is `zhora`, and `bash/.bashrc` is its EndeavourOS skel file.
-- **macOS laptop** (username `gerasy`) stows the cross-platform packages from `main`: fish, kitty, starship, r, vscode, claude, fastfetch, macos-aerospace. It does **not** stow `bash` (GNU-only `ls` aliases break under BSD `ls`) or `btop/.config/btop/btop.conf` (btop rewrites it on exit with machine-specific theme paths); btop themes only, via `stow --ignore='btop\.conf' btop`. Linux-only packages (hypr, waybar, foot, rofi, mako, kanshi, konsave, tlpui, waypaper, wlogout) are never stowed there.
-- **MacBook on Fedora Asahi Remix (aarch64)** uses the `asahi` branch, which layers its own hypr, foot, and fish startup changes on `main` and merges `main` in periodically. Its username is `zhora`. `sudo` prompts for a password in Claude sessions there, so hand `dnf install` commands to the user and build R packages into the user library.
+- **macOS on the MacBook** (username `gerasy`) stows the cross-platform packages from `main`: fish, kitty, starship, r, vscode, claude, fastfetch, macos-aerospace. It does **not** stow `bash` (GNU-only `ls` aliases break under BSD `ls`) or `btop/.config/btop/btop.conf` (btop rewrites it on exit with machine-specific theme paths); btop themes only, via `stow --ignore='btop\.conf' btop`. Linux-only packages (hypr, waybar, foot, rofi, mako, kanshi, konsave, tlpui, waypaper, wlogout) are never stowed there.
+- **Fedora Asahi Remix on the same MacBook (aarch64, dual boot)** uses the `asahi` branch, which layers its own hypr, foot, and fish startup changes on `main` and merges `main` in periodically. Its username is `zhora`. It never runs at the same time as macOS, so nothing can be done on both at once. `sudo` prompts for a password in Claude sessions there, so hand `dnf install` commands to the user and build R packages into the user library.
 
 Rules that follow:
 
 - Keep every shared package portable (branch on `uname -s`, as fastfetch's OS Age command does). The user names differ, so keep paths user-independent: `${userHome}` in the VS Code settings (as in `r.consolePath`), `$HOME` in scripts.
 - Never `stow --adopt` a diverged file on the Mac, because the Mac-local version would replace the Linux one on `main`. Mac-only packages get a `macos-` prefix.
-- The repo is edited from all three machines, so run `git fetch && git status -sb` and fast-forward before editing anything.
+- The repo is edited from all three setups, so run `git fetch && git status -sb` and fast-forward before editing anything.
 - Hardware- and path-specific lines (`AQ_DRM_DEVICES`, `LIBVA_DRIVER_NAME`, the polkit agent path) differ between `main` and `asahi`. Comment them out on the other branch rather than deleting them.
 - `claude/.claude/settings.json` and the VS Code `settings.json` conflict when `main` is merged into `asahi`, because the apps on each machine write their own state into them. `asahi` keeps its own values for that state (model, effort, theme, panel location) and takes everything else from `main` (permissions, hooks, env, editor and R settings).
 
@@ -130,10 +130,13 @@ Global memory (`MEMORY.md` and its notes) is private and is **not** part of this
 The script finds the Dropbox folder (`~/Library/CloudStorage/Dropbox` on macOS, `~/Dropbox` under Maestral, or a path given as an argument), copies notes that Dropbox lacks out of the old `~/.claude/memory`, keeps the old folder as `~/.claude/memory.pre-dropbox-<date>`, and creates the symlink. It never overwrites a file in Dropbox: a local file that differs is saved beside it as `<name>.from-<host>.md`, and index lines that Dropbox lacks go to `MEMORY.from-<host>.md`, both for a manual merge.
 
 - Never add memory notes, or text quoted from them, to this repo. `claude/.claude/memory*` is git-ignored as a safeguard.
+- Not yet switched: the EndeavourOS laptop. After pulling `main` there, wait until Maestral reports that it is up to date (`maestral status`), then run the script as above. Delete this item once it is done.
 - One-time switch for the `asahi` branch, which still tracks memory files. It needs no merge of `main` and touches only `.gitignore`, the script, and the memory folder (delete this item once it is done):
 
   ```bash
   cd ~/dotfiles && git fetch origin
+  git status -sb    # stop if .gitignore has local changes: the checkout below would overwrite them
+  maestral status   # wait until it reports that it is up to date
   git checkout origin/main -- .gitignore claude/.claude/scripts/link-memory.sh
   claude/.claude/scripts/link-memory.sh
   git -C claude/.claude rm -r -q --cached -- memory
