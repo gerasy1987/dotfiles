@@ -78,6 +78,10 @@ hl.on("hyprland.start", function()
 
   -- Dropbox (the maestral_qt entry point is broken in maestral-qt 1.9.8)
   hl.exec_cmd("uwsm app -- maestral gui")
+
+  -- VPN client. Starts hidden in the tray ("Silent start" in its settings) and reconnects
+  -- on its own; its root helper is the system unit HiddifyAdminBG.service.
+  hl.exec_cmd("uwsm app -- hiddify")
   hl.exec_cmd("kbuildsycoca6 --noincremental")
 
   -- hyprpm: loads hy3; Hyprland reloads this config once the plugin is in

@@ -122,7 +122,9 @@ These files remain local (not synced):
 The MacBook session runs under uwsm, so long-running session programs are systemd user units, not compositor autostart.
 
 - waybar, hypridle, hyprpaper and kanshi are packaged user units, enabled once per machine: `systemctl --user enable waybar hypridle hyprpaper kanshi`. Do not add `hl.exec_cmd` lines for them; restart with `systemctl --user restart <unit>` and read logs with `journalctl --user -u <unit>`.
-- Programs without a packaged unit (udiskie, nm-applet, maestral, the cliphist watcher) are started from `hyprland.lua` through `uwsm app -- <cmd>`.
+- Programs without a packaged unit (udiskie, nm-applet, maestral, Hiddify, the cliphist watcher) are started from `hyprland.lua` through `uwsm app -- <cmd>`.
+- systemd's XDG autostart is active under uwsm, so entries in `/etc/xdg/autostart` and `~/.config/autostart` also run at login. Mask an unwanted system entry with a same-named file containing `Hidden=true` in `~/.config/autostart` (real files outside the repo; done for `picom`, and for `nm-applet`, which would otherwise start twice).
+- The VPN is Hiddify in its VPN (TUN) mode, started hidden in the tray ("Silent start" is a Hiddify setting, stored outside the repo). The NetworkManager WireGuard profiles have autoconnect off, and the waybar `custom/vpn` switcher for them is commented out of `group/system`; do not run both kinds of VPN at once.
 - Session-wide environment variables (cursor theme, Qt platform theme, `XDG_MENU_PREFIX`, the Electron Wayland hint) live in the `uwsm` stow package (`~/.config/uwsm/env`). `hl.env()` only reaches programs Hyprland spawns itself, so units and D-Bus-activated apps would miss anything set there. The file is read at login; for the running session also use `systemctl --user set-environment`.
 - systemd does not pick up unit drop-in directories that are stow symlinks; keep drop-ins as real files outside the repo.
 - Fedora's waybar is built without the cava module. The music group uses `custom/cava-lower` and `custom/cava-higher`, fed by `scripts/cava-bars.sh` and the standalone `cava` package.

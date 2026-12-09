@@ -488,7 +488,7 @@
          // "custom/gpu_switcher",
          "custom/hyprsunset",
          "idle_inhibitor",
-         "custom/vpn",
+         // "custom/vpn", // NetworkManager WireGuard switcher; off while Hiddify (tray icon) handles the VPN
          "tray"
       ]
    }
