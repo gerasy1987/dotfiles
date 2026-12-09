@@ -12,6 +12,7 @@ WEATHER_CODES = {
     "119": "☁️",
     "122": "☁️",
     "143": "☁️",
+    "149": "🌫️",  # smoky haze
     "176": "🌧️",
     "179": "🌧️",
     "182": "🌧️",
@@ -56,6 +57,13 @@ WEATHER_CODES = {
     "392": "🌧️",
     "395": "❄️",
 }
+
+
+def weather_icon(code):
+    # wttr.in adds codes over time (149 appeared in 2026); an unknown one must not
+    # take the whole module down.
+    return WEATHER_CODES.get(code, "🌡️")
+
 
 data = {}
 
@@ -109,7 +117,7 @@ if tempint > 0 and tempint < 10:
 data["text"] = (extrachar
     + weather["current_condition"][0]["temp_C"]
     + "°" +
-    WEATHER_CODES[weather["current_condition"][0]["weatherCode"]]
+    weather_icon(weather["current_condition"][0]["weatherCode"])
 )
 
 data["tooltip"] = (
@@ -135,7 +143,7 @@ for i, day in enumerate(weather["weather"]):
                 continue
         data[
             "tooltip"
-        ] += f"{format_time(hour['time'])} {WEATHER_CODES[hour['weatherCode']]} {format_temp(hour['tempC'])} {hour['weatherDesc'][0]['value']}, {format_chances(hour)}\n"
+        ] += f"{format_time(hour['time'])} {weather_icon(hour['weatherCode'])} {format_temp(hour['tempC'])} {hour['weatherDesc'][0]['value']}, {format_chances(hour)}\n"
 
 
 print(json.dumps(data))
